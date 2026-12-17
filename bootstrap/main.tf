@@ -12,38 +12,47 @@ provider "aws" {
     region = "eu-west-2"
   
 }
-# Block Three will outline the resources used in this infrustructure 
-resource "aws_budgets_budget" "brokie" {
-    name = "budget-brokie-monthly"
-    budget_type = "COST"
-    limit_amount = "10"
-    limit_unit = "USD"
-    time_unit = "MONTHLY"
 
-    # Notification block to set up alerts for the budget resource 
-notification {
-    comparison_operator = "GREATER_THAN"
-    threshold = 100
-    threshold_type = "PERCENTAGE"
-    notification_type = "FORECASTED"
-    subscriber_email_addresses = ["moduldar@gmail.com"]
+data "aws_caller_identity" "current" {}
 
- } 
- notification {
-    comparison_operator = "GREATER_THAN"
-    threshold = 50
-    threshold_type = "PERCENTAGE"
-    notification_type = "ACTUAL"
-    subscriber_email_addresses = ["moduldar@gmail.com"]
+resource "aws_s3_bucket" "state" {
 
- } 
- notification {
-    comparison_operator = "GREATER_THAN"
-    threshold = 100
-    threshold_type = "PERCENTAGE"
-    notification_type = "ACTUAL"
-    subscriber_email_addresses = ["moduldar@gmail.com"]
+    bucket = "${data.aws_caller_identity.current.account_id}-tfstate-euw2"
 
- } 
+    lifecycle {
+      prevent_destroy = true
+    }
+  
+}
+
+resource "aws_s3_bucket_versioning" "state" {
+
+    bucket = aws_s3_bucket.state.id
+    versioning_configuration {
+      status = "Enabled"
+    }
+  
+}
+
+resource "aws_s3_bucket_public_access_block" "state" {
+    bucket = aws_s3_bucket.state.id
+
+    block_public_acls = true
+    block_public_policy = true
+    ignore_public_acls = true
+    restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
+    bucket = aws_s3_bucket.state.id
+    rule {
+      apply_server_side_encryption_by_default {
+        sse_algorithm = "AES256"
+      }
+    }
+  
+}
+output "state_bucket_name" {
+    value = aws_s3_bucket.state.id
   
 }
