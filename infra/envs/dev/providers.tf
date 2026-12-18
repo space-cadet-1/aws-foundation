@@ -10,5 +10,13 @@ terraform {
 # Block Two will outline the settings for the provider
 provider "aws" {
     region = "eu-west-2"
-  
+    default_tags {
+      tags = {
+      Project = var.project
+      Environment = var.environment
+      Owner = "mohamed"
+      ManagedBy = "terraform"
+      Repo = "space-cadet-1/aws-foundation"
+      }
+    }
 }
